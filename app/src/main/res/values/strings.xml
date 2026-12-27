@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mihon Companion</string>
+    <string name="search_hint">Spider-Man, X-Men, Thor…</string>
+    <string name="search_action">Search</string>
+    <string name="settings">Settings</string>
+    <string name="add_all">Add all</string>
+    <string name="add_selected">Add selected</string>
+    <string name="select_all">Select all</string>
+    <string name="clear_selection">Clear</string>
+    <string name="in_library">In library</string>
+    <string name="server_off">Turn on Local control server in Mihon Suite settings</string>
+    <string name="empty_search">Type a series name, then tap Search.</string>
+    <string name="no_results">No matching series found.</string>
+    <string name="searching">Searching your enabled sources…</string>
+    <string name="adding">Adding to your library…</string>
+    <string name="token_rejected">The token does not match Mihon Suite. Check Settings.</string>
+    <string name="test_connection">Test connection</string>
+    <string name="save_settings">Save</string>
+    <string name="token_label">Optional token</string>
+    <string name="token_help">Leave empty unless you set a token in Mihon Suite.</string>
+    <string name="port_label">Server port</string>
+    <string name="port_help">Default is 8080.</string>
+    <string name="settings_intro">This app talks to Mihon Suite on this phone. Keep Mihon Suite open with Local control server turned on.</string>
+</resources>
