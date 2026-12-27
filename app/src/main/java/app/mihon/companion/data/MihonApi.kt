@@ -18,16 +18,17 @@ class MihonApi(
     private val json: Json = defaultJson(),
 ) {
     fun testConnection(config: ServerConfig): SourcesResponse {
-        return get(config, "/sources", SourcesResponse.serializer())
+        return withAllSourcesFallback(
+            withAll = { sources(config, includeAll = true) },
+            withoutAll = { sources(config, includeAll = false) },
+        )
     }
 
     fun search(config: ServerConfig, query: String, limit: Int = ServerConfig.SEARCH_LIMIT): SearchResponse {
-        val url = config.baseUrl.toHttpUrl().newBuilder()
-            .addPathSegment("search")
-            .addQueryParameter("q", query)
-            .addQueryParameter("limit", limit.coerceIn(1, 100).toString())
-            .build()
-        return execute(config, Request.Builder().url(url).get().build(), SearchResponse.serializer())
+        return withAllSourcesFallback(
+            withAll = { searchOnce(config, query, limit, includeAll = true) },
+            withoutAll = { searchOnce(config, query, limit, includeAll = false) },
+        )
     }
 
     fun library(config: ServerConfig): LibraryResponse {
@@ -43,6 +44,37 @@ class MihonApi(
             results += addChunk(config, chunk).results
         }
         return summarizeAddResults(results)
+    }
+
+    private fun sources(config: ServerConfig, includeAll: Boolean): SourcesResponse {
+        return get(config, "/sources", SourcesResponse.serializer(), includeAll = includeAll)
+    }
+
+    private fun searchOnce(
+        config: ServerConfig,
+        query: String,
+        limit: Int,
+        includeAll: Boolean,
+    ): SearchResponse {
+        val url = config.baseUrl.toHttpUrl().newBuilder()
+            .addPathSegment("search")
+            .addQueryParameter("q", query)
+            .addQueryParameter("limit", limit.coerceIn(1, 100).toString())
+            .apply { if (includeAll) addQueryParameter(ALL_SOURCES_PARAM, "true") }
+            .build()
+        return execute(config, Request.Builder().url(url).get().build(), SearchResponse.serializer())
+    }
+
+    private fun <T> withAllSourcesFallback(withAll: () -> T, withoutAll: () -> T): T {
+        return try {
+            withAll()
+        } catch (e: ServerHttpException) {
+            if (isUnsupportedAllSources(e)) withoutAll() else throw e
+        }
+    }
+
+    private fun isUnsupportedAllSources(error: ServerHttpException): Boolean {
+        return error.status == 400 || error.status == 404 || error.status == 422
     }
 
     private fun addChunk(config: ServerConfig, items: List<MangaDto>): AddResponse {
@@ -72,9 +104,11 @@ class MihonApi(
         config: ServerConfig,
         path: String,
         serializer: kotlinx.serialization.KSerializer<T>,
+        includeAll: Boolean = false,
     ): T {
         val url = config.baseUrl.toHttpUrl().newBuilder()
             .addPathSegments(path.trimStart('/'))
+            .apply { if (includeAll) addQueryParameter(ALL_SOURCES_PARAM, "true") }
             .build()
         return execute(config, Request.Builder().url(url).get().build(), serializer)
     }
@@ -149,6 +183,7 @@ class MihonApi(
     }
 
     companion object {
+        private const val ALL_SOURCES_PARAM = "all"
         private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
 
         fun defaultJson(): Json = Json {

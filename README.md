@@ -7,7 +7,7 @@ You type a name such as **Spider-Man**, **X-Men**, or **Thor**, tap **Search**, 
 ## What you need
 
 1. **Mihon Suite** installed on the same phone (`app.mihon.suite`).
-2. At least one manga source enabled in Mihon Suite.
+2. At least one source installed in Mihon Suite, including comic extensions.
 3. This companion app.
 
 Both apps must be on the same device. The companion talks only to `127.0.0.1` on that phone.
@@ -40,7 +40,7 @@ Keep Mihon Suite running while you search. If the server is off, the companion s
 4. Tap **Add all**, or tick only the series you want and tap **Add selected**.
 5. Open Mihon Suite library to confirm the series are there.
 
-Search looks at your enabled Mihon Suite sources and returns up to 50 matches.
+Search looks at every installed Mihon Suite source that is not disabled, including comic extensions, and returns up to 50 matches. Language filters in Mihon Suite do not hide those sources from this app.
 
 ## Settings
 
@@ -56,9 +56,11 @@ Package name: `app.mihon.companion`
 
 The app calls the Mihon Suite local control server:
 
-- `GET /search?q=KEYWORD`
+- `GET /search?q=KEYWORD&all=true`
 - `POST /library/add-bulk` (falls back to `POST /library/add`)
-- `GET /sources` and `GET /library` for connection status
+- `GET /sources?all=true` and `GET /library` for connection status
+
+`all=true` asks Mihon Suite for every non-disabled source, including comic extensions, instead of only the sources that match the current language filters. If an older server rejects that parameter, the app retries the same request without it.
 
 If a token is set, requests send `Authorization: Bearer <token>` and `X-Auth-Token`.
 
